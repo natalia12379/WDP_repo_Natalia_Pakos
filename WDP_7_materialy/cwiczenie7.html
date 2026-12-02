@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <!-- Ustawienia strony i podpięcie biblioteki Leaflet (tej sekcji nie zmieniamy) -->
+    <meta charset="UTF-8">
+    <title>Ćwiczenie 07 – Mapa WWW</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- CSS: wygląd paska tytułu oraz rozmiar okna mapy -->
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        #tytul {
+            background-color: #0075BF;
+            color: white;
+            padding: 12px 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        #mapa {
+            width: 100%;
+            height: 92vh;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HTML: tytuł kompozycji mapowej -->
+    <div id="tytul">Katowice</div>
+
+    <!-- HTML: ramka, w której wyświetli się mapa -->
+    <div id="mapa"></div>
+
+    <!-- JavaScript: tutaj budujemy naszą mapę (uruchamiaj przez Live Server -> Go Live!) -->
+    <script>
+        // KROK 1: Utworzenie mapy i ustawienie widoku startowego
+let mapa = L.map("mapa").setView([50.26795457411285, 19.009654594917215], 15);
+        // KROK 2: Podkład mapowy OpenStreetMap 
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap"
+}).addTo(mapa);
+
+        // KROK 3: TUTAJ DODAMY POJEDYNCZY PUNKT (L.marker)
+L.marker([50.26795457411285, 19.009654594917215])
+    .addTo(mapa)
+    .bindPopup('<b></b><br>"Teren rekreacyjny"');
+
+        // KROK 4: TUTAJ WKLEIMY WARSTWĘ GEOJSON Z GEOJSON.IOio
+        let mojGeoJSON = {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "Muzeum": "Miata Ogrodów"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.0263586,
+          50.2582033
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Ulica": "Warszawska"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            19.0263964,
+            50.2585761
+          ],
+          [
+            19.0262513,
+            50.258138
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Muzeum": "Miata Ogrodów",
+        "Ulica": "Warszawska",
+        "Budynek": "Kościół"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              19.0268895,
+              50.2590984
+            ],
+            [
+              19.0265547,
+              50.2590277
+            ],
+            [
+              19.0271011,
+              50.2587168
+            ],
+            [
+              19.0273474,
+              50.2591166
+            ],
+            [
+              19.0268895,
+              50.2590984
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
+        
+
+        // Wyświetlenie GeoJSON-a ze stylem i automatycznym odczytem atrybutów
+        L.geoJSON(mojGeoJSON, {
+            style: {
+                color: "#0075BF",
+                weight: 4,
+                fillColor: "#F77F00",
+                fillOpacity: 0.35
+            }
+        }).bindPopup(function (obiekt) {
+            let atrybuty = obiekt.feature.properties || {};
+            let opis = Object.entries(atrybuty)
+                .map(([klucz, wartosc]) => `<b>${klucz}:</b> ${wartosc}`)
+                .join("<br>");
+            return opis || "Obiekt z GeoJSON (brak atrybutów)";
+        }).addTo(mapa);
+
+        // KROK 5: TUTAJ DODAMY PODZIAŁKĘ LINIOWĄ
+        L.control.scale({ imperial: false }).addTo(mapa);
+
+
+    </script>
+
+</body>
+</html>
